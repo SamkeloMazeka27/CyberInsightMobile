@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   profileHeader: {
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 40,
     marginBottom: 24,
   },
   profileAvatar: {

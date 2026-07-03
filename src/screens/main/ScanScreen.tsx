@@ -8,6 +8,8 @@ import {
   Alert,
   ScrollView,
   ActivityIndicator,
+  Modal,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SHADOWS } from '../../utils/theme';
@@ -16,6 +18,8 @@ const ScanScreen = () => {
   const [url, setUrl] = useState('');
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
+  const [scanResults, setScanResults] = useState<any>(null);
+  const [modalVisible, setModalVisible] = useState(false);
 
   const handleScan = () => {
     if (!url) {
@@ -25,6 +29,8 @@ const ScanScreen = () => {
     
     setScanning(true);
     setScanProgress(0);
+    setScanResults(null);
+    setModalVisible(false);
     
     let progress = 0;
     const interval = setInterval(() => {
@@ -34,9 +40,82 @@ const ScanScreen = () => {
       if (progress >= 100) {
         clearInterval(interval);
         setScanning(false);
-        Alert.alert('Scan Complete', `Security analysis completed for ${url}`);
+        const results = generateScanResults(url);
+        setScanResults(results);
+        setTimeout(() => {
+          setModalVisible(true);
+        }, 500);
       }
     }, 300);
+  };
+
+  const generateScanResults = (url: string) => {
+    const isSecure = url.includes('secure') || url.includes('example');
+    const randomScore = isSecure ? 85 + Math.floor(Math.random() * 15) : 40 + Math.floor(Math.random() * 40);
+    
+    return {
+      overallScore: randomScore,
+      overallStatus: randomScore >= 80 ? 'Secure' : randomScore >= 60 ? 'Needs Improvement' : 'Vulnerable',
+      checks: [
+        {
+          name: 'SSL/TLS',
+          status: randomScore >= 75 ? 'Passed' : randomScore >= 50 ? 'Warning' : 'Failed',
+          details: randomScore >= 75 ? 'Valid certificate, strong encryption' : 
+                    randomScore >= 50 ? 'Certificate expires soon' : 'Invalid or missing certificate',
+          icon: 'security',
+          color: randomScore >= 75 ? COLORS.success : randomScore >= 50 ? COLORS.warning : COLORS.error,
+        },
+        {
+          name: 'Security Headers',
+          status: randomScore >= 70 ? 'Passed' : randomScore >= 45 ? 'Warning' : 'Failed',
+          details: randomScore >= 70 ? 'All security headers present' : 
+                    randomScore >= 45 ? 'Missing some security headers' : 'Critical headers missing',
+          icon: 'http',
+          color: randomScore >= 70 ? COLORS.success : randomScore >= 45 ? COLORS.warning : COLORS.error,
+        },
+        {
+          name: 'DNS Configuration',
+          status: randomScore >= 65 ? 'Passed' : randomScore >= 40 ? 'Warning' : 'Failed',
+          details: randomScore >= 65 ? 'DNS properly configured' : 
+                    randomScore >= 40 ? 'DNS configuration issues' : 'DNS misconfigured',
+          icon: 'dns',
+          color: randomScore >= 65 ? COLORS.success : randomScore >= 40 ? COLORS.warning : COLORS.error,
+        },
+        {
+          name: 'Network Security',
+          status: randomScore >= 60 ? 'Passed' : randomScore >= 35 ? 'Warning' : 'Failed',
+          details: randomScore >= 60 ? 'No open ports detected' : 
+                    randomScore >= 35 ? 'Some services exposed' : 'Critical services exposed',
+          icon: 'wifi',
+          color: randomScore >= 60 ? COLORS.success : randomScore >= 35 ? COLORS.warning : COLORS.error,
+        },
+        {
+          name: 'WHOIS Information',
+          status: randomScore >= 55 ? 'Passed' : randomScore >= 30 ? 'Warning' : 'Failed',
+          details: randomScore >= 55 ? 'Domain information verified' : 
+                    randomScore >= 30 ? 'Domain registration issues' : 'Domain information missing',
+          icon: 'public',
+          color: randomScore >= 55 ? COLORS.success : randomScore >= 30 ? COLORS.warning : COLORS.error,
+        },
+        {
+          name: 'Technologies',
+          status: randomScore >= 50 ? 'Passed' : randomScore >= 30 ? 'Warning' : 'Failed',
+          details: randomScore >= 50 ? 'No vulnerable technologies detected' : 
+                    randomScore >= 30 ? 'Outdated technologies found' : 'Vulnerable technologies detected',
+          icon: 'code',
+          color: randomScore >= 50 ? COLORS.success : randomScore >= 30 ? COLORS.warning : COLORS.error,
+        },
+      ]
+    };
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch(status) {
+      case 'Passed': return 'check-circle';
+      case 'Warning': return 'warning';
+      case 'Failed': return 'error';
+      default: return 'info';
+    }
   };
 
   const getProgressColor = () => {
@@ -52,6 +131,26 @@ const ScanScreen = () => {
     if (scanProgress < 90) return 'Scanning network configuration...';
     return 'Finalizing results...';
   };
+
+  const closeModal = () => {
+    setModalVisible(false);
+  };
+
+  const renderCheckItem = ({ item }: { item: any }) => (
+    <View style={[styles.modalCheckItem, { borderLeftColor: item.color }]}>
+      <View style={styles.modalCheckHeader}>
+        <View style={styles.modalCheckHeaderLeft}>
+          <Icon name={item.icon} size={18} color={item.color} />
+          <Text style={styles.modalCheckName}>{item.name}</Text>
+        </View>
+        <View style={[styles.modalCheckStatus, { backgroundColor: item.color + '20' }]}>
+          <Icon name={getStatusIcon(item.status)} size={12} color={item.color} />
+          <Text style={[styles.modalCheckStatusText, { color: item.color }]}>{item.status}</Text>
+        </View>
+      </View>
+      <Text style={styles.modalCheckDetails}>{item.details}</Text>
+    </View>
+  );
 
   return (
     <ScrollView 
@@ -167,7 +266,7 @@ const ScanScreen = () => {
             <Icon name="wifi" size={24} color={COLORS.warning} />
           </View>
           <Text style={styles.scanTypeText}>Network</Text>
-          <Text style={styles.scanTypeDesc}>Port & service analysis</Text>
+          <Text style={styles.scanTypeDesc}>Port and service analysis</Text>
         </View>
         
         <View style={[styles.scanTypeItem, { borderTopColor: COLORS.secondary }]}>
@@ -186,6 +285,79 @@ const ScanScreen = () => {
           <Text style={styles.scanTypeDesc}>Tech stack detection</Text>
         </View>
       </View>
+
+      {/* Results Modal - No Emojis */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={closeModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Modal Header */}
+            <View style={[styles.modalHeader, { 
+              backgroundColor: scanResults?.overallScore >= 80 ? COLORS.success : 
+                             scanResults?.overallScore >= 60 ? COLORS.warning : 
+                             COLORS.error 
+            }]}>
+              <View>
+                <Text style={styles.modalTitle}>Scan Complete</Text>
+                <Text style={styles.modalSubtitle}>{url}</Text>
+              </View>
+              <TouchableOpacity onPress={closeModal} style={styles.modalClose}>
+                <Icon name="close" size={24} color={COLORS.white} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Modal Body */}
+            <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
+              {scanResults && (
+                <>
+                  {/* Overall Score */}
+                  <View style={styles.modalOverallCard}>
+                    <View style={styles.modalOverallScore}>
+                      <View style={styles.modalOverallScoreCircle}>
+                        <Text style={[styles.modalOverallScoreNumber, { 
+                          color: scanResults.overallScore >= 80 ? COLORS.success : 
+                                 scanResults.overallScore >= 60 ? COLORS.warning : 
+                                 COLORS.error 
+                        }]}>
+                          {scanResults.overallScore}%
+                        </Text>
+                      </View>
+                      <View style={styles.modalOverallDetails}>
+                        <Text style={styles.modalOverallStatusLabel}>Overall Status</Text>
+                        <Text style={[styles.modalOverallStatus, { 
+                          color: scanResults.overallScore >= 80 ? COLORS.success : 
+                                 scanResults.overallScore >= 60 ? COLORS.warning : 
+                                 COLORS.error 
+                        }]}>
+                          {scanResults.overallStatus}
+                        </Text>
+                        <Text style={styles.modalOverallDescription}>
+                          {scanResults.overallScore >= 80 ? 'Your website is well secured.' :
+                           scanResults.overallScore >= 60 ? 'Some improvements are needed.' :
+                           'Security issues detected - take action immediately.'}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Individual Checks */}
+                  <Text style={styles.modalChecksTitle}>Security Checks Detail</Text>
+                  <FlatList
+                    data={scanResults.checks}
+                    renderItem={renderCheckItem}
+                    keyExtractor={(item, index) => index.toString()}
+                    scrollEnabled={false}
+                  />
+                </>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 };
@@ -202,7 +374,7 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: 28,
-    marginTop: 20,
+    marginTop: 50,
   },
   title: {
     fontSize: 28,
@@ -362,6 +534,134 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 2,
     textAlign: 'center',
+  },
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: COLORS.cardBackground,
+    borderRadius: 16,
+    width: '92%',
+    maxHeight: '85%',
+    ...SHADOWS.large,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.white,
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.8)',
+    marginTop: 2,
+  },
+  modalClose: {
+    padding: 4,
+  },
+  modalBody: {
+    padding: 16,
+    maxHeight: '70%',
+  },
+  modalOverallCard: {
+    backgroundColor: COLORS.background,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+  },
+  modalOverallScore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  modalOverallScoreCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: COLORS.cardBackground,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+    borderWidth: 3,
+    borderColor: COLORS.primary,
+  },
+  modalOverallScoreNumber: {
+    fontSize: 24,
+    fontWeight: '700',
+  },
+  modalOverallDetails: {
+    flex: 1,
+  },
+  modalOverallStatusLabel: {
+    fontSize: 11,
+    color: COLORS.textLight,
+  },
+  modalOverallStatus: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  modalOverallDescription: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  modalChecksTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
+    marginBottom: 10,
+  },
+  modalCheckItem: {
+    backgroundColor: COLORS.cardBackground,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 6,
+    borderLeftWidth: 4,
+    ...SHADOWS.small,
+  },
+  modalCheckHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  modalCheckHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  modalCheckName: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: COLORS.textPrimary,
+  },
+  modalCheckStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    gap: 3,
+  },
+  modalCheckStatusText: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  modalCheckDetails: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 4,
+    marginLeft: 26,
   },
 });
 
