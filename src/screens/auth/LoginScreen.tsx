@@ -13,6 +13,7 @@ import {
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types/navigation';
 import { COLORS, SHADOWS } from '../../utils/theme';
+import { authService } from '../../services/authService';
 
 type LoginScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Login'>;
 
@@ -26,17 +27,31 @@ const LoginScreen = ({ navigation }: Props) => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleLogin = () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
-      return;
-    }
+ const handleLogin = async () => {
+  if (!email || !password) {
+    Alert.alert('Error', 'Please fill in all fields');
+    return;
+  }
+
+  try {
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      navigation.replace('Dashboard');
-    }, 1500);
-  };
+
+    await authService.login(email, password);
+
+    setLoading(false);
+
+    navigation.replace('Dashboard');
+  } catch (error: any) {
+    setLoading(false);
+
+    Alert.alert(
+      'Login Failed',
+      error.response?.data?.detail || 'Invalid email or password.'
+    );
+
+    console.log(error.response?.data);
+  }
+};
 
   return (
     <KeyboardAvoidingView

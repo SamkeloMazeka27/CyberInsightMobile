@@ -10,10 +10,14 @@ import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
 
 // Main Screens
-import DashboardScreen from '../screens/main/DashboardScreen';
-import ScanScreen from '../screens/main/ScanScreen';
-import HistoryScreen from '../screens/main/HistoryScreen';
-import ProfileScreen from '../screens/main/ProfileScreen';
+import DashboardScreen from '../screens/dashboard/DashboardScreen';
+import ScanScreen from '../screens/scan/ScanScreen';
+import HistoryScreen from '../screens/history/HistoryScreen';
+import ProfileScreen from '../screens/profile/ProfileScreen';
+import ResultsScreen from '../screens/results/ResultsScreen';
+import DetailsScreen from '../screens/results/details/DetailsScreen';
+
+
 
 // Types
 import { RootStackParamList, MainTabParamList } from '../types/navigation';
@@ -79,7 +83,7 @@ function MainTabs() {
 const AppNavigator = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator
+       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{
           headerShown: false,
@@ -89,8 +93,12 @@ const AppNavigator = () => {
         <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Register" component={RegisterScreen} />
-        <Stack.Screen name="Dashboard" component={MainTabs} />
-      </Stack.Navigator>
+        <Stack.Screen name="Dashboard" component={MainTabs} /> 
+        <Stack.Screen name="Results" component={ResultsScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+    
+
+      </Stack.Navigator> 
     </NavigationContainer>
   );
 };

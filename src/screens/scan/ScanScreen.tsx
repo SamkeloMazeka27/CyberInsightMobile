@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { scanService } from "../../services/scanService";
 import {
   View,
   Text,
@@ -15,40 +17,50 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SHADOWS } from '../../utils/theme';
 
 const ScanScreen = () => {
+  const navigation = useNavigation<any>();
   const [url, setUrl] = useState('');
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [scanResults, setScanResults] = useState<any>(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const handleScan = () => {
-    if (!url) {
-      Alert.alert('Error', 'Please enter a website URL');
-      return;
-    }
-    
+const handleScan = async () => {
+  if (!url.trim()) {
+    Alert.alert("Error", "Please enter a website URL");
+    return;
+  }
+
+  try {
     setScanning(true);
-    setScanProgress(0);
+    setScanProgress(20);
     setScanResults(null);
     setModalVisible(false);
-    
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += 10;
-      setScanProgress(progress);
-      
-      if (progress >= 100) {
-        clearInterval(interval);
-        setScanning(false);
-        const results = generateScanResults(url);
-        setScanResults(results);
-        setTimeout(() => {
-          setModalVisible(true);
-        }, 500);
-      }
-    }, 300);
-  };
 
+    setScanProgress(40);
+
+    const results = await scanService.scan(url);
+
+    setScanProgress(100);
+
+    setScanResults(results);
+
+    setScanning(false); 
+
+    navigation.navigate("Results", {
+    report: results,
+    });
+
+  } catch (error) {
+    setScanning(false);
+
+    Alert.alert(
+      "Scan Failed",
+      "Unable to scan this website. Please try again."
+    );
+
+    console.error(error);
+  }
+};
   const generateScanResults = (url: string) => {
     const isSecure = url.includes('secure') || url.includes('example');
     const randomScore = isSecure ? 85 + Math.floor(Math.random() * 15) : 40 + Math.floor(Math.random() * 40);

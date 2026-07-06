@@ -14,6 +14,8 @@ import {
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types/navigation';
 import { COLORS, SHADOWS } from '../../utils/theme';
+import { authService } from "../../services/authService";
+
 
 type RegisterScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Register'>;
 
@@ -22,7 +24,8 @@ type Props = {
 };
 
 const RegisterScreen = ({ navigation }: Props) => {
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -30,29 +33,64 @@ const RegisterScreen = ({ navigation }: Props) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const handleRegister = () => {
-    if (!name || !email || !password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
-      return;
-    }
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
-      return;
-    }
-    if (password.length < 8) {
-      Alert.alert('Error', 'Password must be at least 8 characters');
+  const handleRegister = async () => {
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !password ||
+      !confirmPassword
+    ) {
+      Alert.alert("Error", "Please fill in all fields");
       return;
     }
 
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    if (password !== confirmPassword) {
+      Alert.alert("Error", "Passwords do not match");
+      return;
+    }
+
+    if (password.length < 8) {
       Alert.alert(
-        'Success',
-        'Account created successfully! Please login.',
-        [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
+        "Error",
+        "Password must be at least 8 characters."
       );
-    }, 1500);
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await authService.register(
+        firstName,
+        lastName,
+        email,
+        password
+      );
+
+      setLoading(false);
+
+      Alert.alert(
+        "Success",
+        "Account created successfully!",
+        [
+          {
+            text: "Login",
+            onPress: () => navigation.navigate("Login"),
+          },
+        ]
+      );
+    } catch (error: any) {
+      setLoading(false);
+
+      Alert.alert(
+        "Registration Failed",
+        error.response?.data?.detail ??
+        "Unable to register."
+      );
+
+      console.log(error.response?.data);
+    }
   };
 
   return (
@@ -68,14 +106,29 @@ const RegisterScreen = ({ navigation }: Props) => {
 
         <View style={styles.form}>
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Full Name</Text>
+            <Text style={styles.label}>First Name</Text>
+
             <View style={styles.inputWrapper}>
               <TextInput
                 style={styles.input}
-                placeholder="Full Name"
+                placeholder="John"
                 placeholderTextColor={COLORS.textLight}
-                value={name}
-                onChangeText={setName}
+                value={firstName}
+                onChangeText={setFirstName}
+              />
+            </View>
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Last Name</Text>
+
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Smith"
+                placeholderTextColor={COLORS.textLight}
+                value={lastName}
+                onChangeText={setLastName}
               />
             </View>
           </View>

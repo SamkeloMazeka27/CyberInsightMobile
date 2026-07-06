@@ -3,15 +3,15 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   Dashboard: undefined;
-  Scan: undefined;
-  History: undefined;
-  Profile: undefined;
-  Results: { scanId?: string };
+
+Results: {
+  report: any;
 };
 
-export type AuthStackParamList = {
-  Login: undefined;
-  Register: undefined;
+Details: {
+  title: string;
+  data: any;
+};
 };
 
 export type MainTabParamList = {
