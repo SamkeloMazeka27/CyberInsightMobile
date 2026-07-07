@@ -16,7 +16,7 @@ import HistoryScreen from '../screens/history/HistoryScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import ResultsScreen from '../screens/results/ResultsScreen';
 import DetailsScreen from '../screens/results/details/DetailsScreen';
-
+import SecurityInfoScreen from '../screens/scan/info/SecurityInfoScreen';
 
 
 // Types
@@ -96,6 +96,7 @@ const AppNavigator = () => {
         <Stack.Screen name="Dashboard" component={MainTabs} /> 
         <Stack.Screen name="Results" component={ResultsScreen} />
         <Stack.Screen name="Details" component={DetailsScreen} />
+        <Stack.Screen name="SecurityInfo" component={SecurityInfoScreen} />
     
 
       </Stack.Navigator> 

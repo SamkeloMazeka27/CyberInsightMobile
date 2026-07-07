@@ -102,7 +102,9 @@ const ResultsScreen = () => {
 
         <ScrollView
             style={styles.container}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+        >
 
             <AppHeader
                 title="Scan Results"
@@ -133,24 +135,17 @@ const ResultsScreen = () => {
             {modules.map(module => (
 
                 <ModuleCard
-
                     key={module.title}
-
                     title={module.title}
-
                     subtitle={module.subtitle}
-
                     icon={module.icon}
-
                     color={module.color}
-
                     onPress={() =>
-                        navigation.navigate('Details', {
+                        navigation.navigate("Details", {
                             title: module.title,
                             data: module.data,
                         })
                     }
-
                 />
 
             ))}
@@ -172,7 +167,7 @@ const ResultsScreen = () => {
 
                 ))}
 
-           </InfoCard>
+            </InfoCard>
 
             <SectionTitle
                 title="Recommendations"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SHADOWS } from '../../utils/theme';
+import { scanService } from "../../services/scanService";
+
+
 
 const { width } = Dimensions.get('window');
 
@@ -20,14 +23,30 @@ const HistoryScreen = () => {
   const [selectedScan, setSelectedScan] = useState<any>(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const history = [
-    { id: 1, url: 'example.com', date: 'Jan 15, 2024', score: 78, status: 'Good', duration: '2.4s', checks: 6 },
-    { id: 2, url: 'test-site.org', date: 'Jan 14, 2024', score: 45, status: 'Needs Attention', duration: '3.1s', checks: 6 },
-    { id: 3, url: 'secure-app.io', date: 'Jan 12, 2024', score: 92, status: 'Excellent', duration: '1.8s', checks: 6 },
-    { id: 4, url: 'mywebsite.com', date: 'Jan 10, 2024', score: 67, status: 'Good', duration: '2.2s', checks: 6 },
-    { id: 5, url: 'api-service.org', date: 'Jan 8, 2024', score: 34, status: 'Critical', duration: '4.0s', checks: 6 },
-    { id: 6, url: 'blog.example.com', date: 'Jan 5, 2024', score: 81, status: 'Excellent', duration: '1.9s', checks: 6 },
-  ];
+  const [history, setHistory] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
+
+  const loadHistory = async () => {
+    try {
+      const data = await scanService.getHistory();
+
+      setHistory(data);
+    } catch (error) {
+      console.log(error);
+
+      Alert.alert(
+        "Error",
+        "Failed to load scan history."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return COLORS.success;
@@ -50,10 +69,15 @@ const HistoryScreen = () => {
 
   const filters = ['All', 'Excellent', 'Good', 'Needs Attention', 'Critical'];
 
-  const filteredHistory = selectedFilter === 'All' 
-    ? history 
-    : history.filter(item => getScoreStatus(item.score) === selectedFilter || 
-        (selectedFilter === 'Critical' && item.score < 40));
+  const filteredHistory =
+    selectedFilter === "All"
+      ? history
+      : history.filter(
+        item =>
+          getScoreStatus(item.security_score) === selectedFilter ||
+          (selectedFilter === "Critical" &&
+            item.security_score < 40)
+      );
 
   const openDetails = (item: any) => {
     setSelectedScan(item);
@@ -72,35 +96,55 @@ const HistoryScreen = () => {
       onPress={() => openDetails(item)}
     >
       <View style={styles.historyItemLeft}>
-        <View style={[styles.historyItemIcon, { backgroundColor: getScoreColor(item.score) + '20' }]}>
-          <Icon name={getStatusIcon(item.score)} size={20} color={getScoreColor(item.score)} />
+        <View style={[styles.historyItemIcon, { backgroundColor: getScoreColor(item.security_score) + '20' }]}>
+          <Icon
+            name={getStatusIcon(item.security_score)}
+            size={20}
+            color={getScoreColor(item.security_score)}
+          />
         </View>
         <View style={styles.historyItemInfo}>
           <Text style={styles.historyItemUrl}>{item.url}</Text>
           <View style={styles.historyItemMeta}>
-            <Text style={styles.historyItemDate}>{item.date}</Text>
-            <View style={styles.metaDot} />
-            <Text style={styles.historyItemDuration}>{item.duration}</Text>
+            <Text style={styles.historyItemDate}>
+              {new Date(item.created_at).toLocaleDateString()}
+            </Text>
+
+
           </View>
         </View>
       </View>
       <View style={styles.historyItemRight}>
-        <Text style={[styles.historyItemScore, { color: getScoreColor(item.score) }]}>
-          {item.score}%
+        <Text
+          style={[
+            styles.historyItemScore,
+            { color: getScoreColor(item.security_score) },
+          ]}
+        >
+          {item.security_score}%
         </Text>
-        <Text style={[styles.historyItemStatus, { color: getScoreColor(item.score) }]}>
-          {getScoreStatus(item.score)}
+        <Text
+          style={[
+            styles.historyItemStatus,
+            { color: getScoreColor(item.security_score) },
+          ]}
+        >
+          {item.grade}
         </Text>
       </View>
     </TouchableOpacity>
   );
-
   const getFilterCount = (filter: string) => {
-    if (filter === 'All') return history.length;
-    if (filter === 'Critical') return history.filter(item => item.score < 40).length;
-    return history.filter(item => getScoreStatus(item.score) === filter).length;
-  };
+    if (filter === "All") return history.length;
 
+    if (filter === "Critical") {
+      return history.filter(item => item.security_score < 40).length;
+    }
+
+    return history.filter(
+      item => getScoreStatus(item.security_score) === filter
+    ).length;
+  };
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -116,7 +160,7 @@ const HistoryScreen = () => {
           <View style={styles.headerStatDivider} />
           <View style={styles.headerStat}>
             <Text style={[styles.headerStatNumber, { color: COLORS.success }]}>
-              {history.filter(item => item.score >= 80).length}
+              {history.filter(item => item.security_score >= 80).length}
             </Text>
             <Text style={styles.headerStatLabel}>Secure</Text>
           </View>
@@ -124,8 +168,8 @@ const HistoryScreen = () => {
       </View>
 
       <View style={styles.filterWrapper}>
-        <ScrollView 
-          horizontal 
+        <ScrollView
+          horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.filterContainer}
           contentContainerStyle={styles.filterContent}
@@ -243,7 +287,7 @@ const HistoryScreen = () => {
                   </Text>
                 </View>
 
-                <TouchableOpacity 
+                <TouchableOpacity
                   style={[styles.modalButton, { backgroundColor: getScoreColor(selectedScan.score) }]}
                   onPress={() => {
                     closeDetails();

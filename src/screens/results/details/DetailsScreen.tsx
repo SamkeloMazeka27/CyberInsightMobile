@@ -3,11 +3,12 @@ import {
   ScrollView,
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
 } from 'react-native';
+import { securityModules } from "../../../data/securityModules";
+import styles from "./DetailsScreen.styles";
 
-import {useNavigation, useRoute} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 const renderValue = (value: any) => {
@@ -35,7 +36,12 @@ const DetailsScreen = () => {
 
   const route = useRoute<any>();
 
-  const {title, data} = route.params;
+  const { title, data } = route.params;
+
+
+  const moduleInfo =
+    securityModules[title as keyof typeof securityModules];
+
 
   return (
 
@@ -60,6 +66,9 @@ const DetailsScreen = () => {
 
       </View>
 
+     
+     
+
       {Object.entries(data).map(
         ([key, value]) => (
 
@@ -72,8 +81,8 @@ const DetailsScreen = () => {
             </Text>
 
             {typeof value === 'object' &&
-            value !== null &&
-            !Array.isArray(value) ? (
+              value !== null &&
+              !Array.isArray(value) ? (
 
               Object.entries(value).map(
                 ([k, v]) => (
@@ -108,7 +117,9 @@ const DetailsScreen = () => {
         ),
       )}
 
-      <View style={{height:40}} />
+    
+
+      <View style={{ height: 40 }} />
 
     </ScrollView>
 
@@ -116,60 +127,6 @@ const DetailsScreen = () => {
 
 };
 
-const styles = StyleSheet.create({
 
-  container:{
-    flex:1,
-    backgroundColor:'#F4F8FC',
-    padding:20,
-  },
-
-  header:{
-    flexDirection:'row',
-    alignItems:'center',
-    marginTop:10,
-    marginBottom:20,
-  },
-
-  title:{
-    fontSize:24,
-    fontWeight:'700',
-    marginLeft:15,
-  },
-
-  card:{
-    backgroundColor:'#fff',
-    borderRadius:18,
-    padding:18,
-    marginBottom:15,
-    elevation:2,
-  },
-
-  key:{
-    fontSize:18,
-    fontWeight:'700',
-    marginBottom:12,
-    textTransform:'capitalize',
-  },
-
-  row:{
-    flexDirection:'row',
-    justifyContent:'space-between',
-    marginBottom:10,
-  },
-
-  subKey:{
-    color:'#6B7280',
-    flex:1,
-    textTransform:'capitalize',
-  },
-
-  value:{
-    flex:1,
-    textAlign:'right',
-    fontWeight:'600',
-  },
-
-});
 
 export default DetailsScreen;

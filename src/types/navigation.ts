@@ -12,6 +12,10 @@ Details: {
   title: string;
   data: any;
 };
+
+SecurityInfo: {
+    title: string;
+};
 };
 
 export type MainTabParamList = {

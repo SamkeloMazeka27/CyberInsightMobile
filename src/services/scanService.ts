@@ -2,15 +2,16 @@ import { api } from "../api/api";
 
 export const scanService = {
   async scan(url: string) {
-    try {
-      const response = await api.post("/scans/", {
-        url,
-      });
+    const response = await api.post("/scans/", {
+      url,
+    });
 
-      return response.data;
-    } catch (error) {
-      console.error("Scan failed:", error);
-      throw error;
-    }
+    return response.data;
+  },
+
+  async getHistory() {
+    const response = await api.get("/scans/");
+
+    return response.data;
   },
 };

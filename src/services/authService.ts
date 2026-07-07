@@ -29,7 +29,12 @@ export const authService = {
     await tokenStorage.save(token);
 
     return response.data;
-  },
+  }, 
+
+  async getCurrentUser() {
+  const response = await api.get("/auth/me");
+  return response.data;
+},
 
   async logout() {
     await tokenStorage.remove();

@@ -3,9 +3,8 @@ import {
     TouchableOpacity,
     View,
     Text,
-    StyleSheet,
 } from 'react-native';
-
+import styles from "./ModuleCard.styles";
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import StatusBadge from '../../../components/StatusBadge/StatusBadge';
 
@@ -29,10 +28,13 @@ const ModuleCard = ({
 }: Props) => {
     return (
         <TouchableOpacity
-            style={styles.card}
-            onPress={onPress}
-            activeOpacity={0.8}
-        >
+    style={styles.card}
+    activeOpacity={0.8}
+    onPress={() => {
+        console.log("CARD PRESSED");
+        onPress();
+    }}
+>
             <View
                 style={[
                     styles.iconContainer,
@@ -72,62 +74,6 @@ const ModuleCard = ({
     );
 };
 
-const styles = StyleSheet.create({
 
-    card: {
-
-        backgroundColor: '#fff',
-
-        borderRadius: 18,
-
-        padding: 18,
-
-        marginBottom: 16,
-
-        flexDirection: 'row',
-
-        alignItems: 'center',
-
-        elevation: 2,
-
-    },
-
-    iconContainer: {
-
-        width: 56,
-
-        height: 56,
-
-        borderRadius: 28,
-
-        justifyContent: 'center',
-
-        alignItems: 'center',
-
-        marginRight: 16,
-
-    },
-
-    title: {
-
-        flex: 1,
-
-        fontSize: 17,
-
-        fontWeight: '700',
-
-        color: '#111827',
-
-    },
-
-    subtitle: {
-        color: '#6B7280',
-        fontSize: 13,
-        marginTop: 4,
-    },
-
-   
-
-});
 
 export default ModuleCard;

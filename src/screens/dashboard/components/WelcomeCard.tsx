@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
+import { authService } from '../../../services/authService';
 import {
     View,
     Text,
@@ -7,6 +9,23 @@ import {
 import styles from './WelcomeCard.styles';
 
 const WelcomeCard = () => {
+
+    const [firstName, setFirstName] = useState("User");
+
+    useEffect(() => {
+        loadUser();
+    }, []);
+
+    const loadUser = async () => {
+        try {
+            const user = await authService.getCurrentUser();
+
+            setFirstName(user.first_name);
+
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     const hour = new Date().getHours();
 
@@ -27,7 +46,7 @@ const WelcomeCard = () => {
             </Text>
 
             <Text style={styles.name}>
-                Kevin 👋
+                {firstName} 
             </Text>
 
             <Text style={styles.subtitle}>
