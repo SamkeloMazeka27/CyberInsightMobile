@@ -7,9 +7,10 @@ export interface ScanReport {
 
   security: {
     score: number;
-    grade: string;
+    rating: string;
     risk: string;
-    breakdown: string[];
+    findings: string[];
+    recommendations: string[];
   };
 
   ssl: any;

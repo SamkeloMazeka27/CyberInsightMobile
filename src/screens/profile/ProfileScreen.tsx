@@ -7,11 +7,11 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParamList } from '../../types/navigation';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { MainTabParamList } from '../../types/navigation';
 import { COLORS, SHADOWS } from '../../utils/theme';
 
-type ProfileScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Profile'>;
+type ProfileScreenNavigationProp = any;
 
 type Props = {
   navigation: ProfileScreenNavigationProp;

@@ -7,13 +7,13 @@ import {
 
 interface Props {
     score: number;
-    grade: string;
+    rating: string;
     risk: string;
 }
 
 const ScoreCard = ({
     score,
-    grade,
+    rating,
     risk,
 }: Props) => {
 
@@ -61,7 +61,7 @@ const ScoreCard = ({
             <View style={styles.info}>
 
                 <Text style={styles.grade}>
-                    Grade {grade}
+                    {rating}
                 </Text>
                 <Text
                     style={{

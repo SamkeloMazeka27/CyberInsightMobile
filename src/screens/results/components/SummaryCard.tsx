@@ -1,132 +1,132 @@
 import React from 'react';
 import {
-  View,
- Text,
-  StyleSheet,
+    View,
+    Text,
+    StyleSheet,
 } from 'react-native';
 
 interface Props {
-  domain: string;
-  score: number;
-  grade: string;
-  risk: string;
+    domain: string;
+    score: number;
+    rating: string;
+    risk: string;
 }
 
 const SummaryCard = ({
-  domain,
-  score,
-  grade,
-  risk,
+    domain,
+    score,
+    rating,
+    risk,
 }: Props) => {
 
-  return (
+    return (
 
-    <View style={styles.card}>
+        <View style={styles.card}>
 
-      <Text style={styles.heading}>
-        Scan Summary
-      </Text>
+            <Text style={styles.heading}>
+                Scan Summary
+            </Text>
 
-      <Row
-        label="Website"
-        value={domain}
-      />
+            <Row
+                label="Website"
+                value={domain}
+            />
 
-      <Row
-        label="Score"
-        value={`${score}/100`}
-      />
+            <Row
+                label="Score"
+                value={`${score}/100`}
+            />
 
-      <Row
-        label="Grade"
-        value={grade}
-      />
+            <Row
+                label="Rating"
+                value={rating}
+            />
 
-      <Row
-        label="Risk"
-        value={risk}
-      />
+            <Row
+                label="Risk"
+                value={risk}
+            />
 
-      <Row
-    label="Scanned"
-    value={new Date().toLocaleString()}
-/>
+            <Row
+                label="Scanned"
+                value={new Date().toLocaleString()}
+            />
 
-    </View>
+        </View>
 
-  );
+    );
 
 };
 
 const Row = ({
-  label,
-  value,
+    label,
+    value,
 }: {
-  label: string;
-  value: string;
+    label: string;
+    value: string;
 }) => (
 
-  <View style={styles.row}>
+    <View style={styles.row}>
 
-    <Text style={styles.label}>
-      {label}
-    </Text>
+        <Text style={styles.label}>
+            {label}
+        </Text>
 
-    <Text style={styles.value}>
-      {value}
-    </Text>
+        <Text style={styles.value}>
+            {value}
+        </Text>
 
-  </View>
+    </View>
 
 );
 
 const styles = StyleSheet.create({
 
-  card: {
+    card: {
 
-    backgroundColor: "#fff",
+        backgroundColor: "#fff",
 
-    borderRadius: 20,
+        borderRadius: 20,
 
-    padding: 20,
+        padding: 20,
 
-    marginBottom: 20,
+        marginBottom: 20,
 
-    elevation: 2,
+        elevation: 2,
 
-  },
+    },
 
-  heading: {
+    heading: {
 
-    fontSize: 20,
+        fontSize: 20,
 
-    fontWeight: "700",
+        fontWeight: "700",
 
-    marginBottom: 18,
+        marginBottom: 18,
 
-  },
+    },
 
-  row: {
+    row: {
 
-    flexDirection: "row",
+        flexDirection: "row",
 
-    justifyContent: "space-between",
+        justifyContent: "space-between",
 
-    marginBottom: 12,
+        marginBottom: 12,
 
-  },
+    },
 
-  label: {
+    label: {
 
-    color: "#6B7280",
+        color: "#6B7280",
 
-  },
+    },
 
-  value: {
+    value: {
 
-    fontWeight: "600",
+        fontWeight: "600",
 
-  },
+    },
 
 });
 

@@ -32,6 +32,8 @@ const ResultsScreen = () => {
 
     const { report } = route.params;
 
+console.log("Recommendations:", report.security.recommendations);
+
     const modules = [
 
         {
@@ -117,14 +119,14 @@ const ResultsScreen = () => {
 
             <ScoreCard
                 score={report.security.score}
-                grade={report.security.grade}
+                rating={report.security.rating}
                 risk={report.security.risk}
             />
 
             <SummaryCard
                 domain={report.url.domain}
                 score={report.security.score}
-                grade={report.security.grade}
+                rating={report.security.rating}
                 risk={report.security.risk}
             />
 
@@ -151,21 +153,62 @@ const ResultsScreen = () => {
             ))}
 
             <SectionTitle
-                title="Security Breakdown"
+                title="Security Findings"
             />
 
             <InfoCard>
 
-                {report.security.breakdown.map((item: string, index: number) => (
+                {report.security.findings.length === 0 ? (
 
-                    <Text
-                        key={index}
-                        style={styles.breakdownItem}
-                    >
-                        • {item}
-                    </Text>
+                    <Text>No findings available.</Text>
 
-                ))}
+                ) : (
+
+                    report.security.findings.map((item: any, index: number) => (
+
+                        <View
+                            key={index}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'flex-start',
+                                marginBottom: 12,
+                            }}
+                        >
+                            <MaterialIcons
+                                name="info"
+                                size={20}
+                                color="#2563EB"
+                            />
+
+                            <View
+                                style={{
+                                    marginLeft: 10,
+                                    flex: 1,
+                                }}
+                            >
+
+                                <Text
+                                    style={{
+                                        fontWeight: "700",
+                                        color: "#111827",
+                                    }}
+                                >
+                                    {item.module}
+                                </Text>
+
+                                <Text
+                                    style={styles.breakdownItem}
+                                >
+                                    {item.message}
+                                </Text>
+
+                            </View>
+
+                        </View>
+
+                    ))
+
+                )}
 
             </InfoCard>
 
@@ -175,20 +218,53 @@ const ResultsScreen = () => {
 
             <InfoCard>
 
-                {report.security.breakdown.length === 0 ? (
+                {report.security.recommendations.length === 0 ? (
 
                     <Text>No recommendations available.</Text>
 
                 ) : (
 
-                    report.security.breakdown.map((item: string, index: number) => (
+                    report.security.recommendations.map((item: any, index: number) => (
 
-                        <Text
+                        <View
                             key={index}
-                            style={styles.breakdownItem}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'flex-start',
+                                marginBottom: 12,
+                            }}
                         >
-                            ✓ {item}
-                        </Text>
+                            <MaterialIcons
+                                name="check-circle"
+                                size={20}
+                                color="#16A34A"
+                            />
+
+                            <View
+                                style={{
+                                    marginLeft: 10,
+                                    flex: 1,
+                                }}
+                            >
+
+                                <Text
+                                    style={{
+                                        fontWeight: "700",
+                                        color: "#111827",
+                                    }}
+                                >
+                                    {item.module}
+                                </Text>
+
+                                <Text
+                                    style={styles.breakdownItem}
+                                >
+                                    {item.message}
+                                </Text>
+
+                            </View>
+
+                        </View>
 
                     ))
 
